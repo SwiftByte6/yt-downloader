@@ -55,7 +55,9 @@ def download():
             "--no-playlist",
             "--max-filesize", "500m",
             "--rm-cache-dir",
-            "--no-check-certificate" # Added this flag
+            "--no-check-certificate",
+            "--force-ipv4",  # Added this flag to try a different network protocol
+            "--sleep-requests", "1" # Added a small delay to seem less like a bot
         ]
 
         if choice == "mp3":
