@@ -49,24 +49,23 @@ def download():
         flash("🚀 Starting your download...", "info")
         output_template = os.path.join(DOWNLOAD_FOLDER, f"{session['unique_id']}.%(ext)s")
 
-        # --- FIXES APPLIED HERE ---
         ydl_opts = [
             "yt-dlp",
             "-o", output_template,
             "--no-playlist",
             "--max-filesize", "500m",
-            "--rm-cache-dir"  # Add this to clear cache, which can help with connection issues
+            "--rm-cache-dir"
         ]
 
         if choice == "mp3":
             ydl_opts.extend(["-x", "--audio-format", "mp3", "--audio-quality", "0"])
         else:  # mp4
-            # FIXED: Combined '-f' and its value into one argument to prevent parsing errors.
-            ydl_opts.append("-f bestvideo+bestaudio/best")
-            ydl_opts.append("--remux-video mp4")
+            # FIXED: Arguments are now split into separate list items
+            # for correct parsing by the subprocess module.
+            ydl_opts.extend(["-f", "bestvideo+bestaudio/best"])
+            ydl_opts.extend(["--remux-video", "mp4"])
 
         ydl_opts.append(url)
-        # --- END OF FIXES ---
 
         subprocess.run(ydl_opts, check=True, timeout=300)
 
