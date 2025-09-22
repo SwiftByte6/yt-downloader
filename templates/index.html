@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Video Downloader</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title">
+            <span class="yt-red">YT</span> VIDEO DOWNLOADER
+        </h1>
+        <!-- ... inside your main container div ... -->
+
+        <!-- ADD THIS ENTIRE BLOCK -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class=flashes>
+            {% for category, message in messages %}
+            <li class="flash {{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+        <!-- END OF BLOCK TO ADD -->
+
+        <form action="/download" method="post" class="download-form">
+            <!-- ... the rest of your form ... -->
+        </form>
+
+        <!-- ... -->
+        <form action="/download" method="post" class="download-form">
+            <div class="input-group">
+                <input type="text" id="url" name="url" placeholder="Paste YouTube URL here..." required
+                    class="url-input">
+                <select name="format" id="format" class="format-select">
+                    <option value="mp4">MP4</option>
+                    <option value="mp3">MP3</option>
+                </select>
+            </div>
+            <button type="submit" class="download-button">Download</button>
+        </form>
+    </div>
+</body>
+
+</html>

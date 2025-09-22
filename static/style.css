@@ -1,0 +1,130 @@
+/* General Body Styles */
+body {
+    margin: 0;
+    padding: 15vh 20px 20px; /* Moves content down from the top, pushing it up from the center */
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #121212; /* Modern dark background */
+    color: #e0e0e0; /* Softer white text */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Align content to the top */
+    min-height: 100vh;
+    box-sizing: border-box; /* Ensures padding doesn't create scrollbars */
+}
+
+/* Main content container */
+.container {
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    max-width: 600px; /* Limit max width for larger screens */
+}
+
+/* Title Styling */
+.title {
+    font-size: clamp(1.8rem, 5vw, 2.5rem); /* Responsive font size */
+    font-weight: bold;
+    margin-bottom: 50px;
+    letter-spacing: 2px;
+}
+
+.yt-red {
+    color: #FF0000; /* YouTube's signature red */
+}
+
+/* Form Styling */
+.download-form {
+    display: flex;
+    flex-direction: column; /* Stack input group and button vertically */
+    gap: 20px; /* Space between elements */
+}
+
+.input-group {
+    display: flex;
+    border-radius: 50px; /* Fully rounded pill shape */
+    overflow: hidden; /* Important for border-radius to apply to children */
+    background-color: #282828; /* Darker grey for input area */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    border: 1px solid #444; /* Subtle border */
+}
+
+.url-input {
+    flex-grow: 1; /* Take up available space */
+    padding: 15px 20px;
+    border: none;
+    background-color: transparent;
+    color: #fff;
+    font-size: 1.1em;
+    outline: none; /* Remove default blue glow on focus */
+}
+
+.url-input::placeholder {
+    color: #888; /* Lighter placeholder text */
+}
+
+.format-select {
+    padding: 15px;
+    border: none;
+    background-color: #333; /* Slightly different shade for the dropdown */
+    color: #fff;
+    font-size: 1.1em;
+    border-left: 1px solid #444; /* Separator line */
+    cursor: pointer;
+    outline: none;
+}
+
+.download-button {
+    padding: 15px 25px;
+    background-color: #00E676; /* Bright, modern green */
+    color: #000;
+    border: none;
+    border-radius: 50px; /* Match pill shape */
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.download-button:hover {
+    background-color: #00C853; /* Darker green on hover */
+    transform: translateY(-2px); /* Slight lift effect */
+}
+
+/* Styles for Flashed Messages from Flask */
+.flashes {
+    padding: 0;
+    margin-bottom: 30px; /* Space above the form */
+    list-style: none;
+}
+
+.flash {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 500;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+}
+
+.flash.error { background-color: #d32f2f; } /* Red for errors */
+.flash.info { background-color: #0277bd; } /* Blue for info */
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive Design for Mobile */
+@media (max-width: 600px) {
+    .input-group {
+        flex-direction: column; /* Stack input and select vertically */
+        border-radius: 20px; /* Less rounding for a stacked look */
+    }
+    .format-select {
+        border-left: none;
+        border-top: 1px solid #444; /* Add a top border as separator */
+        border-radius: 0 0 20px 20px; /* Round bottom corners */
+    }
+}
