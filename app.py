@@ -54,14 +54,13 @@ def download():
             "-o", output_template,
             "--no-playlist",
             "--max-filesize", "500m",
-            "--rm-cache-dir"
+            "--rm-cache-dir",
+            "--no-check-certificate" # Added this flag
         ]
 
         if choice == "mp3":
             ydl_opts.extend(["-x", "--audio-format", "mp3", "--audio-quality", "0"])
         else:  # mp4
-            # FIXED: Arguments are now split into separate list items
-            # for correct parsing by the subprocess module.
             ydl_opts.extend(["-f", "bestvideo+bestaudio/best"])
             ydl_opts.extend(["--remux-video", "mp4"])
 
@@ -83,7 +82,7 @@ def download():
     except subprocess.TimeoutExpired:
         flash("❌ Download timed out.", "error")
     except subprocess.CalledProcessError:
-        flash("❌ Download failed. YouTube may be blocking the server (Too Many Requests). Please try again later.", "error")
+        flash("❌ Download failed. YouTube is blocking the server (Too Many Requests). Please try again later.", "error")
     except Exception as e:
         flash(f"❌ An unexpected error occurred.", "error")
     
