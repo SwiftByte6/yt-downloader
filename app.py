@@ -46,7 +46,7 @@ def download():
         # If you have FFmpeg at a known location on your server, use this:
         # "--ffmpeg-location", "/path/to/your/ffmpeg/bin"
         ydl_opts = [
-            "yt-dlp", "-o", output_template, "--no-playlist", "--max-filesize", "500m","--ffmpeg-location", "C:/ffmpeg/bin" # Use your actual path here
+            "yt-dlp", "-o", output_template, "--no-playlist", "--max-filesize", "500m","--ffmpeg-location"
         ]
 
         if choice == "mp3":
@@ -113,4 +113,5 @@ def serve_file(filename):
 
 if __name__ == '__main__':
     app.run(debug=True)
+
 
