@@ -1,21 +1,33 @@
 import os
-import re # Import the regular expression module
+import re
 import uuid
 import subprocess
+import time
 from flask import Flask, render_template, request, send_from_directory, flash, redirect, url_for, session
 
 # --- Configuration ---
 app = Flask(__name__)
-# IMPORTANT: Change this to your own secret key for security
 app.config['SECRET_KEY'] = 'a-super-secret-key-that-you-should-change'
 DOWNLOAD_FOLDER = os.path.join(os.getcwd(), "downloads")
 if not os.path.exists(DOWNLOAD_FOLDER):
     os.makedirs(DOWNLOAD_FOLDER)
 
+# --- Helper function for cleanup ---
+def cleanup_old_files():
+    # ... (existing cleanup code) ...
+    try:
+        for filename in os.listdir(DOWNLOAD_FOLDER):
+            file_path = os.path.join(DOWNLOAD_FOLDER, filename)
+            if time.time() - os.path.getmtime(file_path) > 600:
+                os.remove(file_path)
+    except Exception as e:
+        print(f"Error during scheduled cleanup: {e}")
+
 # --- Routes ---
 
 @app.route('/')
 def index():
+    cleanup_old_files()
     return render_template('index.html')
 
 @app.route('/download', methods=['POST'])
@@ -23,40 +35,39 @@ def download():
     url = request.form.get('url')
     choice = request.form.get('format')
 
-    # --- NEW: YouTube URL Validation ---
-    # This pattern checks for standard youtube.com and youtu.be links
+    # ... (existing URL validation code) ...
     youtube_regex = (
         r'(https?://)?(www\.)?'
         '(youtube|youtu|youtube-nocookie)\.(com|be)/'
         '(watch\?v=|embed/|v/|.+\?v=)?([^&=%\?]{11})')
-    
     if not url or not re.match(youtube_regex, url):
-        # If the URL is empty or doesn't match the pattern, flash an error
         flash("❌ Please enter a valid YouTube URL.", "error")
         return redirect(url_for('index'))
-    # --- End of New Code ---
 
     try:
         session['unique_id'] = str(uuid.uuid4())
-        flash("🚀 Starting your download... Please be patient.", "info")
-
+        flash("🚀 Starting your download...", "info")
         output_template = os.path.join(DOWNLOAD_FOLDER, f"{session['unique_id']}.%(ext)s")
-        
-        # NOTE: Using the direct path to FFmpeg can prevent hosting issues.
-        # If you have FFmpeg at a known location on your server, use this:
-        # "--ffmpeg-location", "/path/to/your/ffmpeg/bin"
+
+        # --- FIXES APPLIED HERE ---
         ydl_opts = [
-            "yt-dlp", "-o", output_template, "--no-playlist", "--max-filesize", "500m","--ffmpeg-location"
+            "yt-dlp",
+            "-o", output_template,
+            "--no-playlist",
+            "--max-filesize", "500m",
+            "--rm-cache-dir"  # Add this to clear cache, which can help with connection issues
         ]
 
         if choice == "mp3":
             ydl_opts.extend(["-x", "--audio-format", "mp3", "--audio-quality", "0"])
         else:  # mp4
-            ydl_opts.extend(["-f", "bestvideo+bestaudio/best", "--remux-video", "mp4"])
-        
+            # FIXED: Combined '-f' and its value into one argument to prevent parsing errors.
+            ydl_opts.append("-f bestvideo+bestaudio/best")
+            ydl_opts.append("--remux-video mp4")
+
         ydl_opts.append(url)
-        
-        # Using check=True will raise an error if yt-dlp fails
+        # --- END OF FIXES ---
+
         subprocess.run(ydl_opts, check=True, timeout=300)
 
         downloaded_file = None
@@ -68,27 +79,21 @@ def download():
         if downloaded_file:
             return redirect(url_for('serve_file', filename=downloaded_file))
         else:
-            flash("❌ Could not find the downloaded file on the server.", "error")
+            flash("❌ Could not find the downloaded file after processing.", "error")
 
     except subprocess.TimeoutExpired:
-        flash("❌ Download timed out. The video may be too long.", "error")
+        flash("❌ Download timed out.", "error")
     except subprocess.CalledProcessError:
-        # This catches errors from yt-dlp, like for private or deleted videos
-        flash("❌ Download failed. The video may be private, deleted, or region-locked.", "error")
+        flash("❌ Download failed. YouTube may be blocking the server (Too Many Requests). Please try again later.", "error")
     except Exception as e:
-        flash(f"❌ An unexpected error occurred: {e}", "error")
+        flash(f"❌ An unexpected error occurred.", "error")
     
     return redirect(url_for('index'))
 
-
 @app.route('/serve/<filename>')
 def serve_file(filename):
-    """ Serves the downloaded file to the user and then cleans it up. """
+    # ... (existing serve_file code) ...
     try:
-        # Basic security check
-        if ".." in filename or filename.startswith("/"):
-            raise ValueError("Invalid filename")
-
         file_path = os.path.join(DOWNLOAD_FOLDER, filename)
         if not os.path.exists(file_path):
              flash("❌ File not found.", "error")
@@ -96,7 +101,6 @@ def serve_file(filename):
 
         response = send_from_directory(DOWNLOAD_FOLDER, filename, as_attachment=True)
         
-        # Clean up the file after it's sent
         @response.call_on_close
         def cleanup():
             try:
@@ -105,13 +109,10 @@ def serve_file(filename):
                 print(f"Error cleaning up file {file_path}: {e}")
 
         return response
-
     except Exception as e:
-        flash(f"❌ Error serving file: {e}", "error")
+        flash(f"❌ Error serving file.", "error")
         return redirect(url_for('index'))
-
 
 if __name__ == '__main__':
     app.run(debug=True)
-
 
