@@ -56,9 +56,15 @@ def download():
             "--max-filesize", "500m",
             "--rm-cache-dir",
             "--no-check-certificate",
-            "--force-ipv4",  # Added this flag to try a different network protocol
-            "--sleep-requests", "1" # Added a small delay to seem less like a bot
+            "--force-ipv4",
+            "--sleep-requests", "1"
         ]
+
+        # --- ADDED: Logic to use cookies if the file exists ---
+        cookies_file = os.path.join(os.getcwd(), "cookies.txt")
+        if os.path.exists(cookies_file):
+            ydl_opts.extend(["--cookies", cookies_file])
+        # --------------------------------------------------------
 
         if choice == "mp3":
             ydl_opts.extend(["-x", "--audio-format", "mp3", "--audio-quality", "0"])
@@ -84,7 +90,7 @@ def download():
     except subprocess.TimeoutExpired:
         flash("❌ Download timed out.", "error")
     except subprocess.CalledProcessError:
-        flash("❌ Download failed. YouTube is blocking the server (Too Many Requests). Please try again later.", "error")
+        flash("❌ Download failed. YouTube is blocking the server. If using cookies, they may be expired.", "error")
     except Exception as e:
         flash(f"❌ An unexpected error occurred.", "error")
     
